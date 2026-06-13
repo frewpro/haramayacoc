@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Haramaya Assessment</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .admin-nav { display: flex; flex-direction: column; gap: 5px; }
+        .admin-nav .btn { text-align: left; padding: 12px; border-radius: 4px; }
+        .admin-nav .btn.active { background: var(--brand-primary); color: white; }
+        .search-bar { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo-area"><i class="fas fa-university"></i> HARAMAYA ADMIN</div>
+        <div>
+            <button class="btn btn-secondary" id="theme-toggle" onclick="toggleTheme()" style="padding: 10px; border-radius: 50%; min-width: 40px; margin-right: 10px;">
+                <i class="fas fa-moon"></i>
+            </button>
+            <button class="btn btn-secondary" onclick="window.location.href='harvard_exam.html'"><i class="fas fa-home"></i> View Hub</button>
+            <button class="btn btn-secondary" onclick="exportDB()"><i class="fas fa-download"></i> Export</button>
+            <button class="btn btn-secondary" onclick="document.getElementById('import-file').click()"><i class="fas fa-upload"></i> Import</button>
+            <button class="btn btn-primary" onclick="logoutAdmin()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            <input type="file" id="import-file" style="display:none" onchange="importDB(event)">
+        </div>
+    </header>
+
+    <div class="container admin-container" style="grid-template-columns: 240px 1fr;">
+        <aside class="sidebar-card admin-nav">
+            <button class="btn active" id="btn-dash" onclick="setTab('dash')"><i class="fas fa-chart-line"></i> Dashboard</button>
+            <button class="btn" id="btn-exams" onclick="setTab('exams')"><i class="fas fa-file-signature"></i> Manage Exams</button>
+            <button class="btn" id="btn-portal" onclick="setTab('portal')"><i class="fas fa-globe"></i> Portal Settings</button>
+            <button class="btn" id="btn-logs" onclick="setTab('logs')"><i class="fas fa-history"></i> Activity Logs</button>
+            <hr style="width:100%; border:0; border-top:1px solid #eee">
+            <button class="btn btn-secondary" onclick="clearUsedCodes()"><i class="fas fa-broom"></i> Purge Redemptions</button>
+        </aside>
+
+        <main class="exam-card" id="admin-main">
+            <!-- Content injected via admin.js -->
+        </main>
+    </div>
+
+    <!-- Modal for editing questions/exams -->
+    <div id="admin-modal" class="result-overlay" style="display:none;">
+        <div class="gate-box" id="draggable-modal" style="max-width: 850px; width: 95%; padding: 0; overflow: hidden; position: relative; text-align: left;">
+            <div class="modal-header" id="modal-handle">
+                <h2 id="modal-title" style="margin:0; font-size:1.1rem">Edit Item</h2>
+                <i class="fas fa-times" onclick="closeModal()" style="cursor:pointer"></i>
+            </div>
+            <div style="padding: 30px;">
+                <div id="modal-body"></div>
+                <div class="btn-group">
+                    <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                    <button class="btn btn-primary" onclick="saveModal()">Save Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="questions.js"></script>
+    <script src="admin_logic.js"></script>
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Haramaya University COC Exam Hub | Online Examination</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+<header>
+    <div class="logo-area" onclick="location.reload()" style="cursor:pointer">HARAMAYA UNIVERSITY</div>
+    <div style="display: flex; gap: 10px; align-items: center;">
+        <button class="theme-toggle-btn" id="theme-toggle" onclick="toggleTheme()" title="Toggle Dark Mode">
+            <i class="fas fa-moon"></i>
+        </button>
+        <div class="timer-box" id="timer" style="display:none">Time Remaining: 00:00</div>
+        <button class="btn btn-secondary" id="logout-btn" style="display:none; padding: 8px 18px; font-size: 0.9rem;" onclick="logoutStudent()">
+            <i class="fas fa-sign-out-alt"></i> Exit
+        </button>
+    </div>
+</header>
+
+<!-- Portal Hub Security Gate -->
+<div id="portal-gate">
+    <div class="gate-box">
+        <h2 style="color: var(--brand-primary); margin-top: 0;">Portal Access</h2>
+        <p>Please enter the Hub Entry Password to view available assessments.</p>
+        <input type="password" id="hub-input" placeholder="Enter Hub Password" onkeydown="if(event.key==='Enter') validatePortalAccess()">
+        <button class="btn btn-primary" style="width: 100%;" onclick="validatePortalAccess()">Enter Portal</button>
+        <div id="hub-error" class="error-msg">Invalid entry password.</div>
+        <div style="margin-top: 25px; border-top: 1px solid #eee; padding-top: 15px;">
+            <p style="font-size: 0.75rem; color: #888;">Note: Administrative access codes are also valid here.</p>
+        </div>
+    </div>
+</div>
+
+<!-- Multi-Exam Portal -->
+<div class="container" id="exam-portal" style="display:none">
+    <div class="sidebar-card" style="grid-column: 1 / -1; text-align: center; padding: 50px 20px;">
+        <h1 id="portal-title" style="color: var(--brand-primary);">Haramaya Student Portal</h1>
+        <p id="portal-msg">Loading available assessments...</p>
+        <div style="margin-bottom: 20px;">
+            <button class="btn btn-secondary" onclick="goBackToGate()"><i class="fas fa-arrow-left"></i> Back to Login</button>
+        </div>
+        <div class="stats-grid" id="portal-grid" style="margin-top: 40px;">
+            <!-- Exam cards injected here -->
+        </div>
+    </div>
+</div>
+
+<!-- Security Access Gate -->
+<div id="access-gate" style="display:none">
+    <div class="gate-box">
+        <h2 style="color: var(--brand-primary); margin-top: 0;">Exam Access</h2>
+        <p id="selected-exam-name" style="font-weight:bold"></p>
+        <p>Please enter your access code to begin.</p>
+        <input type="text" id="access-input" placeholder="XXXX-XXXX-XXXX" maxlength="14" onkeydown="if(event.key==='Enter') validateAccess()">
+        <div style="display:flex; gap:10px;">
+            <button class="btn btn-secondary" style="flex:1" onclick="closeGate()"><i class="fas fa-arrow-left"></i> Back</button>
+            <button class="btn btn-primary" style="flex:1" onclick="validateAccess()">Unlock</button>
+        </div>
+        <div id="access-error" class="error-msg">Invalid or expired access code.</div>
+    </div>
+</div>
+
+<div class="container" id="main-ui" style="display: none;">
+    <div class="progress-container">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 0.8rem;">
+            <span>Exam Progress</span>
+            <span id="progress-text">0% Completed</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    </div>
+
+    <main>
+        <div class="exam-card">
+            <div class="question-header">
+                <span id="q-label" style="font-weight: bold; color: var(--brand-primary);">QUESTION 1 OF 10</span>
+                <button class="btn btn-flag" id="flag-btn" onclick="toggleFlag()">Flag for Review</button>
+            </div>
+            
+        <div id="question-content-area">
+            <div class="question-text" id="q-text">Loading question content...</div>
+            
+            <ul class="options-group" id="options-list">
+                <!-- Options injected here -->
+            </ul>
+
+            <div class="feedback" id="feedback-box"></div>
+        </div>
+        
+            <div class="btn-group">
+                <button class="btn btn-secondary" id="prev-btn" onclick="changeQ(-1)">Previous</button>
+                <button class="btn btn-secondary" onclick="backToHub()"><i class="fas fa-home"></i> Hub</button>
+                <button class="btn btn-primary" id="next-btn" onclick="changeQ(1)">Next Question</button>
+            </div>
+        </div>
+    </main>
+
+    <aside>
+        <div class="sidebar-card">
+            <h3 style="margin-top:0; border-bottom: 1px solid #eee; padding-bottom: 10px;">Exam Navigation</h3>
+            <div class="nav-grid" id="nav-grid"></div>
+            
+            <div style="margin-top: 25px; border-top: 1px solid #eee; padding-top: 15px;">
+                <button class="btn btn-primary" style="width: 100%;" id="submit-btn" onclick="finishExam()">Submit Final Attempt</button>
+            </div>
+        </div>
+    </aside>
+</div>
+
+<div class="result-overlay" id="result-screen">
+    <div>
+        <h1 style="font-size: 3rem; margin-bottom: 0;">Exam Complete</h1>
+        <p id="score-text" style="font-size: 1.5rem; margin-top: 10px;"></p>
+        <div style="display:flex; gap:10px; justify-content:center; margin-top:20px;">
+            <button class="btn btn-secondary" onclick="startReview()">Review Answers</button>
+            <button class="btn btn-primary" onclick="backToHub()">Back to Hub</button>
+        </div>
+    </div>
+</div>
+
+<script src="questions.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
